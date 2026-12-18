@@ -30,6 +30,7 @@ use App\Http\Controllers\AdminCoursePlanOverviewController;
 use App\Http\Controllers\AdminPeriodHistoryController;
 use App\Http\Controllers\HelpVideoController;
 use App\Http\Controllers\CoursePlanController;
+use App\Http\Controllers\SavingsController;
 use App\Models\Period;
 use Illuminate\Support\Facades\Schema;
 // Public Routes
@@ -165,6 +166,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/attendance', [App\Http\Controllers\AttendanceController::class, 'store'])->name('attendance.store');
     Route::get('/my-grades', [StudentGradesController::class, 'index'])->name('student.grades');
     Route::get('/mi-recorrido', [StudentTimelineController::class, 'index'])->name('student.timeline');
+
+    Route::get('/ahorros', [SavingsController::class, 'index'])->name('savings.index');
+    Route::post('/ahorros', [SavingsController::class, 'storeGoal'])->name('savings.store');
+    Route::get('/ahorros/{goal}', [SavingsController::class, 'show'])->name('savings.show');
+    Route::put('/ahorros/{goal}', [SavingsController::class, 'updateGoal'])->name('savings.update');
+    Route::post('/ahorros/{goal}/contributions', [SavingsController::class, 'storeContribution'])->name('savings.contributions.store');
+    Route::delete('/ahorros/{goal}/contributions/{contribution}', [SavingsController::class, 'destroyContribution'])->name('savings.contributions.destroy');
 });
 
 // Admin: Tablero por Periodo/Materia/Profesor (Asistencia + Calificaciones)
