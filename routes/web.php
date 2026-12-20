@@ -31,7 +31,9 @@ use App\Http\Controllers\AdminPeriodHistoryController;
 use App\Http\Controllers\HelpVideoController;
 use App\Http\Controllers\CoursePlanController;
 use App\Http\Controllers\SavingsController;
+use App\Http\Controllers\SchoolEventController;
 use App\Models\Period;
+use App\Models\SchoolEvent;
 use Illuminate\Support\Facades\Schema;
 // Public Routes
 Route::get('/', function () {
@@ -67,6 +69,15 @@ Route::get('/', function () {
         }
 
         $data['studentSubjects'] = $subjects;
+    }
+
+    $data['visibleEvents'] = collect();
+    $data['pastEvents'] = collect();
+    if (Schema::hasTable('school_events')) {
+        $data['visibleEvents'] = SchoolEvent::visibleOrdered();
+        if ($user && $user->is_admin) {
+            $data['pastEvents'] = SchoolEvent::pastOrdered();
+        }
     }
 
     return view('welcome', $data);
@@ -173,6 +184,11 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/ahorros/{goal}', [SavingsController::class, 'updateGoal'])->name('savings.update');
     Route::post('/ahorros/{goal}/contributions', [SavingsController::class, 'storeContribution'])->name('savings.contributions.store');
     Route::delete('/ahorros/{goal}/contributions/{contribution}', [SavingsController::class, 'destroyContribution'])->name('savings.contributions.destroy');
+
+    Route::post('/eventos', [SchoolEventController::class, 'store'])->name('school-events.store');
+    Route::put('/eventos/{event}', [SchoolEventController::class, 'update'])->name('school-events.update');
+    Route::delete('/eventos/{event}', [SchoolEventController::class, 'destroy'])->name('school-events.destroy');
+    Route::post('/eventos/{event}/feature', [SchoolEventController::class, 'feature'])->name('school-events.feature');
 });
 
 // Admin: Tablero por Periodo/Materia/Profesor (Asistencia + Calificaciones)
