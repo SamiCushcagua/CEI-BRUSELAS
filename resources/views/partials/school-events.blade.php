@@ -297,9 +297,16 @@ document.addEventListener('DOMContentLoaded', function () {
     background: linear-gradient(90deg, #c9a227 0%, #1e3a5f 100%);
 }
 .school-event-text {
-    margin: 0;
-    color: #374151;
-    line-height: 1.45;
+    margin: 0.15rem 0 0;
+    padding: 0.7rem 0.85rem;
+    border-left: 3px solid #c9a227;
+    border-radius: 0 10px 10px 0;
+    background: #f8fafc;
+    color: #1e3a5f;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: 0.01em;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
