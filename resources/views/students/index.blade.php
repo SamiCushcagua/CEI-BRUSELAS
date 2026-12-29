@@ -30,6 +30,7 @@
             Haz clic en el <strong>nombre</strong> del alumno para ver su historial de aprobación.
             En la columna <strong>Asignar a materia</strong> elige el curso del periodo actual.
             Los ya asignados quedan listados abajo; puedes cambiar la materia o volver a “No asignado”.
+            En la última tabla eliges las materias: salen solo quienes las aprobaron todas, y también se pueden asignar.
         </p>
 
         <div class="students-filters-bar" style="margin-bottom: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem;">
@@ -130,6 +131,63 @@
                 </tbody>
             </table>
         </div>
+
+        <h2 class="pending-section-title pending-section-title--foundation">
+            Aprobaron las materias elegidas ({{ ($foundationRows ?? collect())->count() }})
+        </h2>
+        <form method="get" action="{{ route('students.index') }}" class="foundation-subjects-box">
+            <input type="hidden" name="apply_subjects" value="1">
+            @if($filterSubjectId)
+                <input type="hidden" name="subject_id" value="{{ $filterSubjectId }}">
+            @endif
+            <div class="foundation-subjects-head">
+                <strong>Elige las materias</strong>
+                <span>Marca las materias que el alumno debe haber aprobado para salir en esta tabla. Puedes cambiarlas cuando quieras.</span>
+            </div>
+            <div class="foundation-subjects-grid">
+                @foreach($assignableSubjects as $subject)
+                    <label class="foundation-subject-check">
+                        <input type="checkbox" name="subject_ids[]" value="{{ $subject->id }}"
+                               @checked(in_array((int) $subject->id, $selectedSubjectIds ?? [], true))>
+                        {{ $subject->name }}
+                    </label>
+                @endforeach
+            </div>
+            <button type="submit" class="btn btn-primary">Ver alumnos</button>
+        </form>
+        <div class="grad-overview-scroll">
+            <table class="grad-overview-table pending-assign-table">
+                <thead>
+                    <tr>
+                        <th>Alumno</th>
+                        <th>Materia semestre anterior</th>
+                        <th>Paso (sí / no)</th>
+                        <th>Asignar a materia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse(($foundationRows ?? collect()) as $row)
+                        @include('students._assignment_rows', [
+                            'row' => $row,
+                            'historyPrefix' => 'foundation',
+                            'assignableSubjects' => $assignableSubjects,
+                            'passByStudent' => $passByStudent,
+                            'filterSubjectId' => $filterSubjectId,
+                        ])
+                    @empty
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: #6b7280;">
+                                @if(empty($selectedSubjectIds))
+                                    Marca al menos una materia y pulsa Ver alumnos.
+                                @else
+                                    Ningún alumno ha aprobado todavía todas las materias marcadas.
+                                @endif
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     @endif
 </div>
 
@@ -143,6 +201,42 @@
 .pending-section-title--assigned {
     margin-top: 2rem;
     color: #166534;
+}
+.pending-section-title--foundation {
+    margin-top: 2rem;
+    color: #1e3a5f;
+}
+.foundation-subjects-box {
+    margin: 0 0 0.85rem;
+    padding: 1rem;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+.foundation-subjects-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+    color: #1e3a5f;
+}
+.foundation-subjects-head span {
+    color: #4b5563;
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+.foundation-subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.4rem 0.8rem;
+    margin-bottom: 0.85rem;
+}
+.foundation-subject-check {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    color: #1f2937;
 }
 .pending-student-toggle {
     background: none;

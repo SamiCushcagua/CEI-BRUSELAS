@@ -220,13 +220,13 @@ document.addEventListener('DOMContentLoaded', function () {
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
-    max-height: none;
-    overflow: visible;
+    max-height: 40rem;
+    overflow-y: auto;
     padding: 0.15rem 0.25rem 0.5rem 0;
+    -webkit-overflow-scrolling: touch;
 }
 .school-event-card {
     position: relative;
-    flex-shrink: 0;
     background: #fff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
@@ -252,10 +252,8 @@ document.addEventListener('DOMContentLoaded', function () {
 .school-event-image {
     display: block;
     width: 100%;
-    height: auto;
-    max-height: none;
-    object-fit: contain;
-    background: #f8fafc;
+    max-height: 180px;
+    object-fit: cover;
 }
 .school-event-body { padding: 0.85rem 1rem 0.7rem; }
 .school-event-when {
@@ -297,16 +295,9 @@ document.addEventListener('DOMContentLoaded', function () {
     background: linear-gradient(90deg, #c9a227 0%, #1e3a5f 100%);
 }
 .school-event-text {
-    margin: 0.15rem 0 0;
-    padding: 0.7rem 0.85rem;
-    border-left: 3px solid #c9a227;
-    border-radius: 0 10px 10px 0;
-    background: #f8fafc;
-    color: #1e3a5f;
-    font-size: 1rem;
-    font-weight: 500;
-    line-height: 1.6;
-    letter-spacing: 0.01em;
+    margin: 0;
+    color: #374151;
+    line-height: 1.45;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
@@ -376,6 +367,6 @@ document.addEventListener('DOMContentLoaded', function () {
 .school-events-past { margin-top: 1rem; }
 .school-events-past summary { cursor: pointer; font-weight: 600; color: #1e3a5f; margin-bottom: 0.6rem; }
 @media (max-width: 640px) {
-    .school-events-scroll { max-height: none; }
+    .school-events-scroll { max-height: 34rem; }
 }
 </style>

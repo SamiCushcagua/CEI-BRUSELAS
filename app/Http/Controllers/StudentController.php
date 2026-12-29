@@ -24,11 +24,14 @@ class StudentController extends Controller
 
         $filterSubjects = $this->filterSubjectsForPreviousPeriod($previousPeriod);
         $assignableSubjects = Subject::query()->orderBy('Nivel')->orderBy('name')->get();
+        $selectedSubjectIds = $this->selectedFoundationSubjectIds($request, $assignableSubjects);
 
         if (! $currentPeriod) {
             return view('students.index', [
                 'rows' => collect(),
                 'assignedRows' => collect(),
+                'foundationRows' => collect(),
+                'selectedSubjectIds' => $selectedSubjectIds,
                 'currentPeriod' => null,
                 'previousPeriod' => null,
                 'filterSubjects' => $filterSubjects,
@@ -73,11 +76,22 @@ class StudentController extends Controller
         $pendingStudents = $pendingQuery->orderBy('name')->get();
         $assignedStudents = $assignedQuery->orderBy('name')->get();
 
+        $allStudents = $pendingStudents->merge($assignedStudents)->unique('id');
+        $passByStudent = $this->latestPassByStudent($allStudents, $assignableSubjects);
+
+        $completedSelected = fn (User $student) => $this->studentPassedSelectedSubjects($student, $passByStudent, $selectedSubjectIds);
+
+        $foundationPending = $pendingStudents->filter($completedSelected)->values();
+        $foundationAssigned = $assignedStudents->filter($completedSelected)->values();
+        $pendingStudents = $pendingStudents->reject($completedSelected)->values();
+        $assignedStudents = $assignedStudents->reject($completedSelected)->values();
+
         $assignedSubjectByStudent = [];
-        if ($assignedStudents->isNotEmpty() && Schema::hasColumn('subject_student', 'period_id')) {
+        $assignedForLookup = $assignedStudents->merge($foundationAssigned)->unique('id');
+        if ($assignedForLookup->isNotEmpty() && Schema::hasColumn('subject_student', 'period_id')) {
             $assignedSubjectByStudent = DB::table('subject_student')
                 ->where('period_id', $currentPeriod->id)
-                ->whereIn('student_id', $assignedStudents->pluck('id'))
+                ->whereIn('student_id', $assignedForLookup->pluck('id'))
                 ->get(['student_id', 'subject_id'])
                 ->mapWithKeys(fn ($row) => [(int) $row->student_id => (int) $row->subject_id])
                 ->all();
@@ -85,13 +99,17 @@ class StudentController extends Controller
 
         $rows = $this->buildStudentRows($pendingStudents, $previousPeriod);
         $assignedRows = $this->buildStudentRows($assignedStudents, $previousPeriod, $assignedSubjectByStudent);
-
-        $allForPass = $pendingStudents->merge($assignedStudents)->unique('id');
-        $passByStudent = $this->latestPassByStudent($allForPass, $assignableSubjects);
+        $foundationStudents = $foundationPending
+            ->merge($foundationAssigned)
+            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+        $foundationRows = $this->buildStudentRows($foundationStudents, $previousPeriod, $assignedSubjectByStudent);
 
         return view('students.index', [
             'rows' => $rows,
             'assignedRows' => $assignedRows,
+            'foundationRows' => $foundationRows,
+            'selectedSubjectIds' => $selectedSubjectIds,
             'currentPeriod' => $currentPeriod,
             'previousPeriod' => $previousPeriod,
             'filterSubjects' => $filterSubjects,
@@ -335,6 +353,84 @@ class StudentController extends Controller
         }
 
         return $map;
+    }
+
+    /**
+     * Materias elegidas por el administrador para la tabla de alumnos que ya las aprobaron.
+     *
+     * @param  \Illuminate\Support\Collection<int, Subject>  $subjects
+     * @return list<int>
+     */
+    private function selectedFoundationSubjectIds(Request $request, $subjects): array
+    {
+        $validIds = $subjects->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+        if ($request->boolean('apply_subjects')) {
+            $selected = collect($request->input('subject_ids', []))
+                ->map(fn ($id) => (int) $id)
+                ->filter(fn ($id) => in_array($id, $validIds, true))
+                ->unique()
+                ->values()
+                ->all();
+            $request->session()->put('students_selected_subject_ids', $selected);
+
+            return $selected;
+        }
+
+        $saved = $request->session()->get('students_selected_subject_ids');
+        if (is_array($saved)) {
+            return collect($saved)
+                ->map(fn ($id) => (int) $id)
+                ->filter(fn ($id) => in_array($id, $validIds, true))
+                ->values()
+                ->all();
+        }
+
+        return $this->defaultFoundationSubjectIds($subjects);
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, Subject>  $subjects
+     * @return list<int>
+     */
+    private function defaultFoundationSubjectIds($subjects): array
+    {
+        $start = $subjects->first(fn (Subject $subject) => str_contains(mb_strtolower($subject->name), 'cristo'));
+        $end = $subjects->first(fn (Subject $subject) => str_contains(mb_strtolower($subject->name), 'autoridad'));
+
+        if (! $start || ! $end) {
+            return [];
+        }
+
+        $min = min((int) $start->Nivel, (int) $end->Nivel);
+        $max = max((int) $start->Nivel, (int) $end->Nivel);
+
+        return $subjects
+            ->filter(fn (Subject $subject) => (int) $subject->Nivel >= $min && (int) $subject->Nivel <= $max)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  array<int, array<int, bool|null>>  $passByStudent
+     * @param  list<int>  $selectedSubjectIds
+     */
+    private function studentPassedSelectedSubjects(User $student, array $passByStudent, array $selectedSubjectIds): bool
+    {
+        if ($selectedSubjectIds === []) {
+            return false;
+        }
+
+        $passMap = $passByStudent[$student->id] ?? [];
+        foreach ($selectedSubjectIds as $subjectId) {
+            if (($passMap[$subjectId] ?? null) !== true) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
 
