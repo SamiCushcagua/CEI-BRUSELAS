@@ -25,7 +25,7 @@
     @elseif($students->isEmpty())
     <p class="grad-overview-empty">No hay estudiantes registrados.</p>
     @else
-    <div class="grad-overview-scroll" role="region" aria-label="Tabla de aprobación por materia">
+    <div class="grad-overview-scroll grad-overview-scroll--sticky-head" role="region" aria-label="Tabla de aprobación por materia">
         <table class="grad-overview-table">
             <thead>
                 <tr>

@@ -2134,6 +2134,31 @@ body {
     accent-color: #2563eb;
 }
 
+.grad-overview-scroll--sticky-head {
+    max-height: calc(100vh - 240px);
+    overflow: auto;
+}
+
+.grad-overview-scroll--sticky-head .grad-overview-table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.grad-overview-scroll--sticky-head .grad-overview-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: #f9fafb;
+    box-shadow: 0 1px 0 #e5e7eb;
+}
+
+.grad-overview-scroll--sticky-head .grad-overview-th-sticky {
+    top: 0;
+    left: 0;
+    z-index: 5;
+    box-shadow: 2px 0 4px rgba(0, 0, 0, 0.06), 0 1px 0 #e5e7eb;
+}
+
 @media (max-width: 640px) {
     .grad-overview-toolbar {
         flex-direction: column;
@@ -2142,5 +2167,9 @@ body {
 
     .grad-overview-search-input {
         max-width: none;
+    }
+
+    .grad-overview-scroll--sticky-head {
+        max-height: calc(100vh - 280px);
     }
 }
