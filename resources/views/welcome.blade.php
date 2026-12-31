@@ -26,7 +26,7 @@
                 <a href="{{ route('bible.index') }}" class="welcome-btn">📖 Biblia</a>
                 <a href="{{ route('help.videos') }}" class="welcome-btn">🎥 Centro de ayuda</a>
                 <a href="{{ route('savings.index') }}" class="welcome-btn">💰 Ahorros</a>
-                <a href="{{ route('regulations.index') }}" class="welcome-btn">📜 Reglamento interno</a>
+             
         <!--        <a href="{{ route('FAQ') }}" class="welcome-btn">❓ FAQ</a>-->
                <!-- <a href="{{ route('about') }}" class="welcome-btn">ℹ️ Sobre nosotros</a>-->
                <a href="{{ route('usersAllShow') }}" class="welcome-btn">Todos los usuarios</a>
@@ -38,6 +38,7 @@
             <h2 class="welcome-quick-section-title">Administración</h2>
             <div class="welcome-quick-buttons">
                 <!--<a href="{{ route('contact-forum') }}" class="welcome-btn">✉️ Contacto</a>-->
+                <a href="{{ route('regulations.index') }}" class="welcome-btn">📜 Reglamento escuela biblica</a>
                 <a href="{{ route('subjects.create') }}" class="welcome-btn">📖 Materias</a>
                 <a href="{{ route('dashboard_cursos') }}" class="welcome-btn">🎓 Todos los Cursos</a>
                 <a href="{{ route('periods.index') }}" class="welcome-btn">📆 Periodos</a>
@@ -59,6 +60,7 @@
         <div class="welcome-quick-section">
             <h2 class="welcome-quick-section-title">Profesor</h2>
             <div class="welcome-quick-buttons">
+            <a href="{{ route('regulations.index') }}" class="welcome-btn">📜 Reglamento escuela biblica</a>
                 <a href="{{ route('professors.subjects', Auth::user()) }}" class="welcome-btn">📚 Mi materia</a>
                 <a href="{{ route('professors.students', Auth::user()) }}" class="welcome-btn">👥 Mis estudiantes</a>
 
@@ -78,6 +80,7 @@
         <div class="welcome-quick-section">
             <h2 class="welcome-quick-section-title">Estudiante</h2>
             <div class="welcome-quick-buttons">
+            <a href="{{ route('regulations.index') }}" class="welcome-btn">📜 Reglamento escuela biblica</a>
                 <a href="{{ route('students.subjects', Auth::user()) }}" class="welcome-btn">📚 Mi curso</a>
                 <a href="{{ route('student.timeline') }}" class="welcome-btn">🗺️ Mi recorrido</a>
                 <a href="{{ route('students.professors', Auth::user()) }}" class="welcome-btn">👥 Mis profesores</a>
