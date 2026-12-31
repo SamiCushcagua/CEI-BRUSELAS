@@ -26,6 +26,7 @@
                 <a href="{{ route('bible.index') }}" class="welcome-btn">📖 Biblia</a>
                 <a href="{{ route('help.videos') }}" class="welcome-btn">🎥 Centro de ayuda</a>
                 <a href="{{ route('savings.index') }}" class="welcome-btn">💰 Ahorros</a>
+                <a href="{{ route('regulations.index') }}" class="welcome-btn">📜 Reglamento interno</a>
         <!--        <a href="{{ route('FAQ') }}" class="welcome-btn">❓ FAQ</a>-->
                <!-- <a href="{{ route('about') }}" class="welcome-btn">ℹ️ Sobre nosotros</a>-->
                <a href="{{ route('usersAllShow') }}" class="welcome-btn">Todos los usuarios</a>

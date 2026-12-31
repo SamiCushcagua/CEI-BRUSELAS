@@ -32,6 +32,7 @@ use App\Http\Controllers\HelpVideoController;
 use App\Http\Controllers\CoursePlanController;
 use App\Http\Controllers\SavingsController;
 use App\Http\Controllers\SchoolEventController;
+use App\Http\Controllers\SchoolRegulationController;
 use App\Models\Period;
 use App\Models\SchoolEvent;
 use Illuminate\Support\Facades\Schema;
@@ -189,6 +190,11 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/eventos/{event}', [SchoolEventController::class, 'update'])->name('school-events.update');
     Route::delete('/eventos/{event}', [SchoolEventController::class, 'destroy'])->name('school-events.destroy');
     Route::post('/eventos/{event}/feature', [SchoolEventController::class, 'feature'])->name('school-events.feature');
+
+    Route::get('/reglamento', [SchoolRegulationController::class, 'index'])->name('regulations.index');
+    Route::post('/reglamento', [SchoolRegulationController::class, 'store'])->name('regulations.store');
+    Route::put('/reglamento/{regulation}', [SchoolRegulationController::class, 'update'])->name('regulations.update');
+    Route::delete('/reglamento/{regulation}', [SchoolRegulationController::class, 'destroy'])->name('regulations.destroy');
 });
 
 // Admin: Tablero por Periodo/Materia/Profesor (Asistencia + Calificaciones)
