@@ -69,7 +69,9 @@
                         </div>
                     @endif
                     @if($event->image_path)
-                        <img src="{{ asset('storage/'.$event->image_path) }}" alt="{{ $event->title }}" class="school-event-image">
+                        <div class="school-event-image-wrap">
+                            <img src="{{ asset('storage/'.$event->image_path) }}" alt="{{ $event->title }}" class="school-event-image">
+                        </div>
                     @endif
                 </article>
             @endforeach
@@ -158,7 +160,9 @@
                                 </form>
                             </div>
                             @if($event->image_path)
-                                <img src="{{ asset('storage/'.$event->image_path) }}" alt="{{ $event->title }}" class="school-event-image">
+                                <div class="school-event-image-wrap">
+                                    <img src="{{ asset('storage/'.$event->image_path) }}" alt="{{ $event->title }}" class="school-event-image">
+                                </div>
                             @endif
                         </article>
                     @endforeach
@@ -220,13 +224,13 @@ document.addEventListener('DOMContentLoaded', function () {
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
-    max-height: 40rem;
-    overflow-y: auto;
+    max-height: none;
+    overflow: visible;
     padding: 0.15rem 0.25rem 0.5rem 0;
-    -webkit-overflow-scrolling: touch;
 }
 .school-event-card {
     position: relative;
+    flex: 0 0 auto;
     background: #fff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
@@ -249,11 +253,27 @@ document.addEventListener('DOMContentLoaded', function () {
     padding: 0.2rem 0.5rem;
     border-radius: 999px;
 }
+.school-event-image-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: #f8fafc;
+    box-sizing: border-box;
+    overflow: visible;
+}
 .school-event-image {
     display: block;
-    width: 100%;
-    max-height: 180px;
-    object-fit: cover;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 75vh;
+    margin: 0;
+    padding: 0;
+    object-fit: contain;
+    object-position: center;
 }
 .school-event-body { padding: 0.85rem 1rem 0.7rem; }
 .school-event-when {
@@ -367,6 +387,7 @@ document.addEventListener('DOMContentLoaded', function () {
 .school-events-past { margin-top: 1rem; }
 .school-events-past summary { cursor: pointer; font-weight: 600; color: #1e3a5f; margin-bottom: 0.6rem; }
 @media (max-width: 640px) {
-    .school-events-scroll { max-height: 34rem; }
+    .school-events-scroll { max-height: none; }
+    .school-event-image { max-width: 100%; max-height: 70vh; height: auto; }
 }
 </style>
