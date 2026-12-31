@@ -33,6 +33,7 @@ use App\Http\Controllers\CoursePlanController;
 use App\Http\Controllers\SavingsController;
 use App\Http\Controllers\SchoolEventController;
 use App\Http\Controllers\SchoolRegulationController;
+use App\Http\Controllers\SchoolTermInfoController;
 use App\Models\Period;
 use App\Models\SchoolEvent;
 use Illuminate\Support\Facades\Schema;
@@ -195,6 +196,12 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/reglamento', [SchoolRegulationController::class, 'store'])->name('regulations.store');
     Route::put('/reglamento/{regulation}', [SchoolRegulationController::class, 'update'])->name('regulations.update');
     Route::delete('/reglamento/{regulation}', [SchoolRegulationController::class, 'destroy'])->name('regulations.destroy');
+
+    Route::get('/organizacion', [SchoolTermInfoController::class, 'index'])->name('term-info.index');
+    Route::put('/organizacion/puntos/{milestone}', [SchoolTermInfoController::class, 'updateMilestone'])->name('term-info.milestones.update');
+    Route::post('/organizacion/actividades', [SchoolTermInfoController::class, 'storeActivity'])->name('term-info.activities.store');
+    Route::put('/organizacion/actividades/{activity}', [SchoolTermInfoController::class, 'updateActivity'])->name('term-info.activities.update');
+    Route::delete('/organizacion/actividades/{activity}', [SchoolTermInfoController::class, 'destroyActivity'])->name('term-info.activities.destroy');
 });
 
 // Admin: Tablero por Periodo/Materia/Profesor (Asistencia + Calificaciones)
